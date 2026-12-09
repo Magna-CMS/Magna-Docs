@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-09
+
+### Fixed
+
+- The "Was this helpful?" vote works for readers served a cached docs page. Behind a CDN or page cache the page's CSRF token belongs to a session the reader never received, so every vote was refused with a 419; the anonymous, throttled feedback endpoint no longer runs the forgery check.
+
 ## [1.3.2] - 2026-11-24
 
 ### Changed
