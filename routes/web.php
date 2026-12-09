@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Magna\Docs\Http\Controllers\DocsPageController;
 
@@ -16,7 +17,12 @@ Route::get('/docs/search', [DocsPageController::class, 'search'])
 
 // POST (state-changing) + throttled to blunt vote-stuffing. Validates the slug
 // server-side (see controller) so arbitrary cache keys can't be created.
+// Exempt from CSRF: the vote is anonymous and touches no session state, and
+// docs pages are served from shared caches (a CDN, the page cache) whose
+// visitors never received the session the embedded token belongs to, so
+// the check would refuse every cached reader with a 419.
 Route::post('/docs/feedback', [DocsPageController::class, 'feedback'])
+    ->withoutMiddleware([PreventRequestForgery::class])
     ->middleware('throttle:20,1')
     ->name('docs.web.feedback');
 
