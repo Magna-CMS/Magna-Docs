@@ -257,7 +257,7 @@ it('builds the meta title from the translated title when the translation has non
 
     $this->get('/docs/install?lang=ml')
         ->assertOk()
-        ->assertSee('<title>ഇൻസ്റ്റാളേഷൻ — Documentation</title>', false)
+        ->assertSee('<title>ഇൻസ്റ്റാളേഷൻ — സഹായ രേഖകൾ</title>', false)
         // No translated excerpt: no lead paragraph, and never the English page's.
         ->assertDontSee('Start here.');
 });
@@ -323,7 +323,7 @@ it('counts reading time in any script', function (): void {
     ]);
     $page->translations()->create(['locale' => 'ml', 'title' => 'നീളം', 'content' => str_repeat('വാക്ക് ', 450)]);
 
-    $this->get('/docs/long?lang=ml')->assertOk()->assertSee('2 min read');
+    $this->get('/docs/long?lang=ml')->assertOk()->assertSee('2 മിനിറ്റ് വായന');
     $this->get('/docs/long')->assertOk()->assertSee('1 min read');
 });
 
