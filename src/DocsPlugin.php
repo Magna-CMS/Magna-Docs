@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Magna\Docs;
 
 use Illuminate\Console\Command;
+use Illuminate\Contracts\View\Factory as ViewFactory;
 use Illuminate\Translation\Translator;
 use Magna\Contracts\RegistersAdminResources;
 use Magna\Contracts\RegistersCommands;
@@ -18,6 +19,7 @@ use Magna\Docs\Filament\Pages\DocsTransferPage;
 use Magna\Docs\Filament\Resources\DocCollectionResource;
 use Magna\Docs\Filament\Resources\DocPageResource;
 use Magna\Docs\Filament\Widgets\DocsStatsWidget;
+use Magna\Docs\Seo\SeoDefaultShareImage;
 use Magna\Plugins\Plugin;
 
 class DocsPlugin extends Plugin implements RegistersAdminResources, RegistersCommands, RegistersDashboardWidgets, RegistersSettingsPages
@@ -50,6 +52,10 @@ class DocsPlugin extends Plugin implements RegistersAdminResources, RegistersCom
         /** @var Translator $translator */
         $translator = $this->app->make('translator');
         $translator->addNamespace('docs', $this->basePath.'/resources/lang');
+
+        // With Magna SEO present, its default social image is the share image
+        // of last resort for docs pages that have none of their own.
+        SeoDefaultShareImage::register($this->app->make(ViewFactory::class));
     }
 
     public function adminResources(): array

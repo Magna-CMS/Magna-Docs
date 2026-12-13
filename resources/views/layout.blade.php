@@ -32,8 +32,13 @@
         'helpfulOne' => $docsT('helpful_count_one'),
         'helpfulOther' => $docsT('helpful_count_other'),
     ];
-    // Share image: the page's featured image, else the docs-wide one from settings.
+    // Share image: the page's featured image, else the docs-wide one from
+    // settings, else the site's default social image when Magna SEO supplies
+    // one ($siteShareImage, a lazy closure from Seo\SeoDefaultShareImage).
     $docsShareImage = filled($ogImage ?? null) ? $ogImage : \Magna\Docs\Support\PublicMedia::url($docsSettings->og_image_path ?? null);
+    if ($docsShareImage === null && isset($siteShareImage) && $siteShareImage instanceof \Closure) {
+        $docsShareImage = $siteShareImage();
+    }
     $docsShareImageAlt = filled($ogImage ?? null) ? ($ogImageAlt ?? ($title ?? $docsSiteName)) : $docsSiteName;
 @endphp
 <!DOCTYPE html>
