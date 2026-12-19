@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-19
+
+### Added
+
+- **Docs pages are in the site's sitemap.** With Magna SEO installed, published docs pages are an SEO
+  subject source: `/sitemap.xml` lists a `sitemap-docs.xml` child with every page at its own address and
+  its languages as hreflang alternates (`?lang=xx`), and llms.txt and the site scan cover the docs too.
+  Before, docs pages were only in `/docs/sitemap.xml`, which nothing pointed crawlers to.
+- With Magna SEO installed, its default social image is the share image of last resort for docs pages
+  that have no featured image and no docs-wide share image.
+
+
 ## [1.3.3] - 2026-12-09
 
 ### Fixed
