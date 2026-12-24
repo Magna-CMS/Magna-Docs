@@ -26,10 +26,12 @@ use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Models\DocPage;
 use Magna\Docs\Support\DocLocales;
 use Magna\Docs\Support\IngestsMedia;
+use Magna\Docs\Support\ResolvesFeaturedImage;
 
 class EditDocPage extends EditRecord
 {
     use IngestsMedia;
+    use ResolvesFeaturedImage;
 
     protected static string $resource = DocPageResource::class;
 
@@ -491,22 +493,7 @@ class EditDocPage extends EditRecord
             $merged['translation_excerpt'], $merged['translation_meta_title'], $merged['translation_meta_description'],
         );
 
-        // FileUpload returns an array; DB expects a plain string path.
-        if (is_array($merged['featured_image'] ?? null)) {
-            $merged['featured_image'] = (string) (array_values(array_filter($merged['featured_image']))[0] ?? '');
-        }
-
-        // Override with library selection if no FileUpload file was chosen.
-        if (empty($merged['featured_image']) && $this->libraryImagePath) {
-            $merged['featured_image'] = $this->libraryImagePath;
-        }
-
-        // Register a freshly-uploaded featured image into the media library.
-        if (! empty($merged['featured_image'])) {
-            $merged['featured_image'] = $this->ingestToMedia((string) $merged['featured_image']) ?? $merged['featured_image'];
-        }
-
-        return $merged;
+        return $this->resolveFeaturedImage($merged);
     }
 
     protected function getRedirectUrl(): string

@@ -22,23 +22,13 @@ use Throwable;
  */
 final class PageImporter
 {
-    /** @var array<string, int> local slug => id */
-    private array $existing = [];
+    use BuffersImportInserts;
 
     /** @var array<string, int> archive slug => local page id */
     private array $map = [];
 
     /** @var array<string, string> child archive slug => parent archive slug */
     private array $links = [];
-
-    /** @var list<array<string, mixed>> */
-    private array $buffer = [];
-
-    /** @var array<string, string> slug queued for insert => archive slug */
-    private array $pending = [];
-
-    /** @var array<string, list<array<string, mixed>>> archive slug => its translation records */
-    private array $pendingTranslations = [];
 
     /** @var array<string, true> archive slugs already handled this run */
     private array $seen = [];
@@ -121,23 +111,7 @@ final class PageImporter
         }
 
         $attributes = $this->attributes($slug, $line);
-        /** @var list<array<string, mixed>> $translations */
-        $translations = array_values(array_filter(
-            (array) ($line['translations'] ?? []),
-            static fn (mixed $row): bool => is_array($row),
-        ));
-
-        if (! isset($this->existing[$slug])) {
-            $this->queueInsert($slug, $slug, $attributes, $translations);
-
-            return;
-        }
-
-        match ($this->options->conflict) {
-            ConflictStrategy::Skip => $this->skip($slug),
-            ConflictStrategy::Update => $this->update($slug, $attributes, $translations),
-            ConflictStrategy::Duplicate => $this->queueInsert($slug, $this->uniqueSlug($slug), $attributes, $translations),
-        };
+        $this->resolveConflict($slug, $attributes, $line);
     }
 
     private function skip(string $slug): void
@@ -167,21 +141,9 @@ final class PageImporter
         $this->translations->queue($id, $translations);
     }
 
-    /**
-     * @param  array<string, mixed>  $attributes
-     * @param  list<array<string, mixed>>  $translations
-     */
-    private function queueInsert(string $archiveSlug, string $slug, array $attributes, array $translations): void
+    private function createdCounter(): string
     {
-        $attributes['slug'] = $slug;
-        $this->buffer[] = $attributes;
-        $this->pending[$slug] = $archiveSlug;
-        $this->pendingTranslations[$archiveSlug] = $translations;
-        $this->report->add('pages_created');
-
-        if (count($this->buffer) >= DocsArchive::BATCH) {
-            $this->flush();
-        }
+        return 'pages_created';
     }
 
     private function flush(): void
