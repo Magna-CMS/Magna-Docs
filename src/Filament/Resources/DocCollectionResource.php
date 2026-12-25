@@ -16,15 +16,15 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Tables;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Magna\Docs\Filament\Resources\DocCollectionResource\Pages;
 use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Support\DocLocales;
-use Magna\Docs\Support\DocsEditors;
 
 class DocCollectionResource extends Resource
 {
+    use GuardsDocsResource;
+
     protected static ?string $model = DocCollection::class;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Magna Docs';
@@ -36,34 +36,6 @@ class DocCollectionResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
-
-    // Stage 10: this resource had zero authorization at all — any
-    // authenticated panel user could manage doc collections. Reuses the
-    // docs.pages.* permissions the plugin already declares in magna.json.
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->can('docs.pages.view') ?? false;
-    }
-
-    public static function canCreate(): bool
-    {
-        return DocsEditors::canManage(auth()->user());
-    }
-
-    public static function canEdit(Model $record): bool
-    {
-        return DocsEditors::canManage(auth()->user());
-    }
-
-    public static function canDelete(Model $record): bool
-    {
-        return DocsEditors::canManage(auth()->user());
-    }
-
-    public static function canDeleteAny(): bool
-    {
-        return DocsEditors::canManage(auth()->user());
-    }
 
     /** @return array<NavigationItem> */
     public static function getNavigationItems(): array
