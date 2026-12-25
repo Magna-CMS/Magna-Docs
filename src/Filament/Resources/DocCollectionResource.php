@@ -23,7 +23,7 @@ use Magna\Docs\Support\DocLocales;
 
 class DocCollectionResource extends Resource
 {
-    use GuardsDocsResource;
+    use ManagesDocsRecords;
 
     protected static ?string $model = DocCollection::class;
 
@@ -36,6 +36,12 @@ class DocCollectionResource extends Resource
     protected static ?int $navigationSort = 1;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    // Reuses the docs.pages.* permissions the plugin declares in magna.json.
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('docs.pages.view') ?? false;
+    }
 
     /** @return array<NavigationItem> */
     public static function getNavigationItems(): array

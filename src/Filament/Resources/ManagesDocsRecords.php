@@ -8,17 +8,12 @@ use Illuminate\Database\Eloquent\Model;
 use Magna\Docs\Support\DocsEditors;
 
 /**
- * Authorization shared by the docs resources: anyone with `docs.pages.view`
- * may see them, managing (create, edit, delete) is for docs editors. Reuses
- * the docs.pages.* permissions the plugin declares in magna.json.
+ * Management authorization shared by the docs resources: create, edit and
+ * delete are for docs editors. Each resource states its own view audience
+ * (`canViewAny`) in its own class, as the architecture guard requires.
  */
-trait GuardsDocsResource
+trait ManagesDocsRecords
 {
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->can('docs.pages.view') ?? false;
-    }
-
     public static function canCreate(): bool
     {
         return DocsEditors::canManage(auth()->user());

@@ -20,7 +20,7 @@ use Magna\Docs\Models\DocPage;
 
 class DocPageResource extends Resource
 {
-    use GuardsDocsResource;
+    use ManagesDocsRecords;
 
     protected static ?string $model = DocPage::class;
 
@@ -33,6 +33,12 @@ class DocPageResource extends Resource
     protected static ?int $navigationSort = 2;
 
     protected static ?string $recordTitleAttribute = 'title';
+
+    // Reuses the docs.pages.* permissions the plugin declares in magna.json.
+    public static function canViewAny(): bool
+    {
+        return auth()->user()?->can('docs.pages.view') ?? false;
+    }
 
     /** Stage 11 (S11-04): table() renders 'collection'/'parent' relation columns without this — 1 extra query per row. */
     public static function getEloquentQuery(): Builder
