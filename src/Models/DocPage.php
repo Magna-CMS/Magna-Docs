@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Magna\Docs\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -40,6 +41,23 @@ class DocPage extends Model
     {
         static::saved(fn () => DocTree::flush());
         static::deleted(fn () => DocTree::flush());
+    }
+
+    /**
+     * What a visitor may read: published, and either uncategorised or in a
+     * collection marked public. Every public route (page, search, sitemap,
+     * feedback, delivery API) goes through this one scope.
+     *
+     * @param  Builder<DocPage>  $query
+     * @return Builder<DocPage>
+     */
+    public function scopeVisible(Builder $query): Builder
+    {
+        return $query->where('status', 'published')
+            ->where(function (Builder $inner): void {
+                $inner->whereNull('collection_id')
+                    ->orWhereHas('collection', fn (Builder $collection) => $collection->where('is_public', true));
+            });
     }
 
     /** @return BelongsTo<DocCollection, $this> */

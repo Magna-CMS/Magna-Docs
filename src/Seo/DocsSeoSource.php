@@ -41,7 +41,7 @@ final class DocsSeoSource implements SeoSubjectSource
     {
         $page = DocPage::query()
             ->whereKey($id)
-            ->where('status', 'published')
+            ->visible()
             ->with('translations')
             ->first();
 
@@ -51,7 +51,7 @@ final class DocsSeoSource implements SeoSubjectSource
     public function chunk(callable $callback, int $size = 500): void
     {
         DocPage::query()
-            ->where('status', 'published')
+            ->visible()
             ->with('translations')
             ->orderBy('id')
             ->chunk($size, function (Collection $pages) use ($callback): void {

@@ -21,6 +21,7 @@ use Illuminate\Support\Str;
 use Magna\Docs\Filament\Resources\DocCollectionResource\Pages;
 use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Support\DocLocales;
+use Magna\Docs\Support\DocsEditors;
 
 class DocCollectionResource extends Resource
 {
@@ -46,22 +47,22 @@ class DocCollectionResource extends Resource
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     /** @return array<NavigationItem> */
