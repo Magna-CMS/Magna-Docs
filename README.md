@@ -4,6 +4,8 @@
 
 <h1 align="center">Magna Docs</h1>
 
+<p align="center"><a href="https://magna.jrstudios.dev">Website</a> · <a href="https://magna.jrstudios.dev/docs">Documentation</a></p>
+
 <p align="center">
   <strong>Magna Docs is a documentation and knowledge-base plugin for <a href="https://github.com/Magna-CMS/Magna">Magna CMS</a> — live publishing, no build step, no Node.js.</strong><br>
   Write, organise, and publish developer documentation directly inside your Magna CMS admin panel.
