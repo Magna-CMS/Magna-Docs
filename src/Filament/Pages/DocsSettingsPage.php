@@ -60,7 +60,6 @@ class DocsSettingsPage extends Page implements HasForms
         $settings = DocsSettings::get();
 
         $this->form->fill([
-            'custom_domain' => $settings->custom_domain,
             'site_name' => $settings->site_name,
             'logo_path' => $settings->logo_path ? [$settings->logo_path] : [],
             'favicon_path' => $settings->favicon_path ? [$settings->favicon_path] : [],
@@ -76,16 +75,6 @@ class DocsSettingsPage extends Page implements HasForms
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Domain')
-                    ->description('Serve the docs on a custom domain instead of the default /docs path.')
-                    ->schema([
-                        TextInput::make('custom_domain')
-                            ->label('Custom domain')
-                            ->placeholder('docs.yoursite.com')
-                            ->helperText('Leave empty to serve docs at /docs. Do not include https://')
-                            ->nullable(),
-                    ]),
-
                 Section::make('Branding')
                     ->description('Override the CMS defaults for the docs frontend. Leave blank to inherit.')
                     ->columns(2)
@@ -313,7 +302,6 @@ class DocsSettingsPage extends Page implements HasForms
         }
 
         $settings = DocsSettings::get();
-        $settings->custom_domain = trim($data['custom_domain'] ?? '');
         $settings->site_name = trim($data['site_name'] ?? '');
         $settings->logo_path = $logo;
         $settings->favicon_path = $favicon;

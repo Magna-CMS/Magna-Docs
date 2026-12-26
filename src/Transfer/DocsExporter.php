@@ -290,9 +290,8 @@ final class DocsExporter
     }
 
     /**
-     * Branding values worth carrying between installs. `custom_domain` and
-     * `editor_roles` are deliberately excluded: a domain belongs to the host it
-     * was configured on, and role handles are per-install.
+     * Branding values worth carrying between installs. `editor_roles` is
+     * deliberately excluded: role handles are per-install.
      *
      * @return array<string, mixed>
      */

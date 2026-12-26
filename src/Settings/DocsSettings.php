@@ -8,9 +8,6 @@ use Magna\Settings\Settings;
 
 class DocsSettings extends Settings
 {
-    /** Custom domain for the docs frontend (e.g. docs.example.com). Empty = serve at /docs. */
-    public string $custom_domain = '';
-
     /** Branding name shown in the docs header. Falls back to the CMS site_name when empty. */
     public string $site_name = '';
 
