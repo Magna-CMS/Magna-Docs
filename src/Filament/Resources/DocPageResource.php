@@ -17,6 +17,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Magna\Docs\Filament\Resources\DocPageResource\Pages;
 use Magna\Docs\Models\DocPage;
+use Magna\Docs\Support\DocsUrls;
 
 class DocPageResource extends Resource
 {
@@ -133,7 +134,7 @@ class DocPageResource extends Resource
             ->actions([
                 TableAction::make('preview')
                     ->icon('heroicon-o-arrow-top-right-on-square')
-                    ->url(fn (DocPage $record): string => route('docs.web.show', $record->slug))
+                    ->url(fn (DocPage $record): string => DocsUrls::canonical('show', $record->slug))
                     ->openUrlInNewTab()
                     ->visible(fn (DocPage $record): bool => $record->status === 'published'),
                 EditAction::make(),
