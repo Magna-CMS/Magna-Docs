@@ -75,7 +75,7 @@
     @else
         <meta name="twitter:card" content="summary">
     @endif
-    <link rel="alternate" type="application/xml" title="{{ $docsT('sitemap') }}" href="{{ route('docs.web.sitemap') }}">
+    <link rel="alternate" type="application/xml" title="{{ $docsT('sitemap') }}" href="{{ \Magna\Docs\Support\DocsUrls::canonical('sitemap') }}">
 
     @isset($jsonLd)
         @foreach((array) $jsonLd as $ld)
@@ -83,8 +83,8 @@
         @endforeach
     @endisset
 
-    @isset($prev)<link rel="prefetch" href="{{ route('docs.web.show', $prev['slug']) }}">@endisset
-    @isset($next)<link rel="prefetch" href="{{ route('docs.web.show', $next['slug']) }}">@endisset
+    @isset($prev)<link rel="prefetch" href="{{ \Magna\Docs\Support\DocsUrls::here('show', $prev['slug']) }}">@endisset
+    @isset($next)<link rel="prefetch" href="{{ \Magna\Docs\Support\DocsUrls::here('show', $next['slug']) }}">@endisset
 
     {{-- Apply saved theme before paint to avoid a flash --}}
     <script>
@@ -264,7 +264,7 @@
         </button>
 
         {{-- Logo --}}
-        <a href="{{ route('docs.web.index') }}" class="flex items-center gap-2.5 shrink-0 mr-auto lg:mr-0" aria-label="{{ $docsT('home_link', ['site' => $docsSiteName]) }}">
+        <a href="{{ \Magna\Docs\Support\DocsUrls::here('index') }}" class="flex items-center gap-2.5 shrink-0 mr-auto lg:mr-0" aria-label="{{ $docsT('home_link', ['site' => $docsSiteName]) }}">
             @if ($docsLogoUrl)
                 <img src="{{ $docsLogoUrl }}" alt="{{ $docsSiteName }}" class="h-9 w-auto max-w-[150px] object-contain">
             @else
@@ -464,7 +464,7 @@ function docsAttachSearch(input, results, wrap) {
         const q = input.value.trim();
         if (q.length < 2) { close(); return; }
         timer = setTimeout(() => {
-            fetch('{{ route("docs.web.search") }}?q=' + encodeURIComponent(q) + '&lang=' + encodeURIComponent(docsLocale)).then(r => r.json()).then(render).catch(close);
+            fetch('{{ \Magna\Docs\Support\DocsUrls::here('search') }}?q=' + encodeURIComponent(q) + '&lang=' + encodeURIComponent(docsLocale)).then(r => r.json()).then(render).catch(close);
         }, 200);
     });
     input.addEventListener('keydown', e => {
@@ -521,7 +521,7 @@ function docsFeedback(vote) {
     const el = document.getElementById('docsFeedback'); if (!el) return;
     const slug = el.dataset.slug, key = 'docs_fb_' + slug;
     if (localStorage.getItem(key)) return;
-    fetch('{{ route("docs.web.feedback") }}', {
+    fetch('{{ \Magna\Docs\Support\DocsUrls::here('feedback') }}', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -565,7 +565,7 @@ function docsEnhance() {
 
 // ── SPA navigation ──────────────────────────────────────────────────────────────
 (function () {
-    const basePath = new URL('{{ route("docs.web.index") }}', location.origin).pathname;
+    const basePath = new URL('{{ \Magna\Docs\Support\DocsUrls::here('index') }}', location.origin).pathname;
     function isSpaLink(a) {
         if (!a || a.target === '_blank' || a.hasAttribute('download') || a.dataset.noSpa !== undefined) return false;
         if (a.origin !== location.origin) return false;

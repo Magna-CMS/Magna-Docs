@@ -1,7 +1,7 @@
 @php
     $isEdit          = $this->isEditMode;
     $docRecord       = $isEdit ? $this->record : null;
-    $previewUrl      = $isEdit ? route('docs.web.show', $docRecord->slug) : null;
+    $previewUrl      = $isEdit ? \Magna\Docs\Support\DocsUrls::canonical('show', $docRecord->slug) : null;
     $publishBtnLabel = ($isEdit && $docRecord?->status === 'published') ? 'Update' : 'Publish page';
     $statusLabel     = match($this->editorStatus) {
         'draft_saved' => 'Draft saved',

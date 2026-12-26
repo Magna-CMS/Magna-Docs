@@ -21,6 +21,7 @@ use Filament\Schemas\Schema;
 use Livewire\Attributes\On;
 use Magna\Auth\Role;
 use Magna\Docs\Settings\DocsSettings;
+use Magna\Docs\Support\DocsDomain;
 use Magna\Docs\Support\IngestsMedia;
 
 class DocsSettingsPage extends Page implements HasForms
@@ -313,7 +314,8 @@ class DocsSettingsPage extends Page implements HasForms
         }
 
         $settings = DocsSettings::get();
-        $settings->custom_domain = trim($data['custom_domain'] ?? '');
+        $previousDomain = $settings->custom_domain;
+        $settings->custom_domain = (string) DocsDomain::normalise((string) ($data['custom_domain'] ?? ''));
         $settings->site_name = trim($data['site_name'] ?? '');
         $settings->logo_path = $logo;
         $settings->favicon_path = $favicon;
@@ -322,6 +324,10 @@ class DocsSettingsPage extends Page implements HasForms
         $settings->show_credit = (bool) ($data['show_credit'] ?? true);
         $settings->editor_roles = (array) ($data['editor_roles'] ?? []);
         $settings->save();
+
+        if ($settings->custom_domain !== $previousDomain) {
+            DocsDomain::refreshRoutes();
+        }
 
         Notification::make()
             ->title('Docs settings saved.')
