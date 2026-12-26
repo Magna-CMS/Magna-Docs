@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Collection;
 use Magna\Docs\Models\DocPage;
 use Magna\Docs\Models\DocPageTranslation;
+use Magna\Docs\Support\DocsUrls;
 use Magna\Seo\Contracts\SeoSubjectSource;
 use Magna\Seo\Enums\SubjectType;
 use Magna\Seo\Subjects\SeoSubject;
@@ -75,7 +76,7 @@ final class DocsSeoSource implements SeoSubjectSource
 
     public function subjectFor(DocPage $page): SeoSubject
     {
-        $url = route('docs.web.show', $page->slug);
+        $url = DocsUrls::canonical('show', $page->slug);
 
         /** @var list<string> $locales */
         $locales = $page->translations

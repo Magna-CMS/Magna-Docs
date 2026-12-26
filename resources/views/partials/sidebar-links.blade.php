@@ -1,6 +1,6 @@
 @foreach($items as $item)
     <li>
-        <a href="{{ route('docs.web.show', $item['slug']) }}"
+        <a href="{{ \Magna\Docs\Support\DocsUrls::here('show', $item['slug']) }}"
            class="docs-nav-link {{ ($currentSlug === $item['slug']) ? 'active' : '' }}"
            @if($currentSlug === $item['slug']) aria-current="page" @endif>{{ $item['title'] }}</a>
         @if(!empty($item['children']))
