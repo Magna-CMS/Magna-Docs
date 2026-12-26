@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.5] - 2026-12-26
+
+### Security
+
+- **Collection visibility is enforced on every public route.** Pages, search, the sitemap,
+  feedback and the delivery API all read through one `visible` scope: a page is shown only when
+  it is published and either uncategorised or in a public collection. Pages in a private
+  collection were reachable by address.
+- **Editor roles are honoured.** Creating, editing and deleting docs content requires the
+  `docs.pages.manage` permission and, when roles are chosen under Docs settings, one of those roles.
+
+### Changed
+
+- The collection and page admin resources share one authorization concern.
+
 ## [1.3.4] - 2026-12-19
 
 ### Added
