@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Magna\Docs\Filament\Resources\DocPageResource\Pages;
 use Magna\Docs\Models\DocPage;
+use Magna\Docs\Support\DocsEditors;
 
 class DocPageResource extends Resource
 {
@@ -41,22 +42,22 @@ class DocPageResource extends Resource
 
     public static function canCreate(): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     public static function canEdit(Model $record): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     public static function canDelete(Model $record): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     public static function canDeleteAny(): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     /** Stage 11 (S11-04): table() renders 'collection'/'parent' relation columns without this — 1 extra query per row. */

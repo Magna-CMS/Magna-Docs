@@ -15,6 +15,7 @@ use Illuminate\Support\HtmlString;
 use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Models\DocPage;
 use Magna\Docs\Models\DocPageTranslation;
+use Magna\Docs\Support\DocsEditors;
 use Magna\Docs\Transfer\ConflictStrategy;
 use Magna\Docs\Transfer\DocsExporter;
 use Magna\Docs\Transfer\DocsImporter;
@@ -60,7 +61,7 @@ class DocsTransferPage extends Page
     /** Moving content in or out is a content-management action, not a read. */
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('docs.pages.manage') ?? false;
+        return DocsEditors::canManage(auth()->user());
     }
 
     /** @return array<string, int> */

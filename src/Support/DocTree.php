@@ -105,7 +105,7 @@ class DocTree
     private static function compute(string $locale): array
     {
         $pages = DocPage::query()
-            ->where('status', 'published')
+            ->visible()
             ->orderBy('order')
             ->get(['id', 'parent_id', 'collection_id', 'title', 'slug', 'order']);
 

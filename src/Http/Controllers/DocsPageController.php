@@ -30,7 +30,7 @@ class DocsPageController
         if ($firstSlug !== null) {
             $page = DocPage::query()
                 ->where('slug', $firstSlug)
-                ->where('status', 'published')
+                ->visible()
                 ->first();
 
             if ($page !== null) {
@@ -58,7 +58,7 @@ class DocsPageController
     {
         $page = DocPage::query()
             ->where('slug', $slug)
-            ->where('status', 'published')
+            ->visible()
             ->firstOrFail();
 
         return $this->renderPage($request, $page, isHome: false);
@@ -216,7 +216,7 @@ class DocsPageController
         $like = "%{$q}%";
 
         $query = DocPage::query()
-            ->where('status', 'published')
+            ->visible()
             ->where(function (Builder $query) use ($like, $locale, $translated): void {
                 $query->where('title', 'like', $like)
                     ->orWhere('excerpt', 'like', $like)
@@ -279,7 +279,7 @@ class DocsPageController
         // attacker-controlled cache keys from being created via the slug.
         $isPublishedPage = DocPage::query()
             ->where('slug', $slug)
-            ->where('status', 'published')
+            ->visible()
             ->exists();
 
         if (! $isPublishedPage) {
@@ -338,7 +338,7 @@ class DocsPageController
     public function sitemap(): Response
     {
         $pages = DocPage::query()
-            ->where('status', 'published')
+            ->visible()
             ->get(['slug', 'updated_at']);
 
         $urls = $pages->map(fn (DocPage $page) => sprintf(

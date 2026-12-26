@@ -28,23 +28,13 @@ use Magna\Docs\Support\DocLocales;
  */
 final class CollectionImporter
 {
-    /** @var array<string, int> local slug => id */
-    private array $existing = [];
+    use BuffersImportInserts;
 
     /** @var array<string, int> archive slug => local id */
     private array $map = [];
 
-    /** @var list<array<string, mixed>> */
-    private array $buffer = [];
-
-    /** @var array<string, string> slug queued for insert => the archive slug it came from */
-    private array $pending = [];
-
     /** @var array<string, true> archive slugs already handled this run */
     private array $seen = [];
-
-    /** @var array<string, list<array<string, mixed>>> archive slug => its translation records, until it has an id */
-    private array $pendingTranslations = [];
 
     /**
      * Translation rows ready to upsert, keyed "collection:locale" so a locale
@@ -104,23 +94,7 @@ final class CollectionImporter
     private function handle(string $slug, array $line): void
     {
         $attributes = $this->attributes($slug, $line);
-        /** @var list<array<string, mixed>> $translations */
-        $translations = array_values(array_filter(
-            is_array($line['translations'] ?? null) ? $line['translations'] : [],
-            static fn (mixed $row): bool => is_array($row),
-        ));
-
-        if (! isset($this->existing[$slug])) {
-            $this->queueInsert($slug, $slug, $attributes, $translations);
-
-            return;
-        }
-
-        match ($this->options->conflict) {
-            ConflictStrategy::Skip => $this->skip($slug),
-            ConflictStrategy::Update => $this->update($slug, $attributes, $translations),
-            ConflictStrategy::Duplicate => $this->queueInsert($slug, $this->uniqueSlug($slug), $attributes, $translations),
-        };
+        $this->resolveConflict($slug, $attributes, $line);
     }
 
     private function skip(string $slug): void
@@ -148,21 +122,9 @@ final class CollectionImporter
         DB::table('doc_collections')->where('id', $id)->update($attributes);
     }
 
-    /**
-     * @param  array<string, mixed>  $attributes
-     * @param  list<array<string, mixed>>  $translations
-     */
-    private function queueInsert(string $archiveSlug, string $slug, array $attributes, array $translations): void
+    private function createdCounter(): string
     {
-        $attributes['slug'] = $slug;
-        $this->buffer[] = $attributes;
-        $this->pending[$slug] = $archiveSlug;
-        $this->pendingTranslations[$archiveSlug] = $translations;
-        $this->report->add('collections_created');
-
-        if (count($this->buffer) >= DocsArchive::BATCH) {
-            $this->flush();
-        }
+        return 'collections_created';
     }
 
     private function flush(): void

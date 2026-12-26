@@ -29,7 +29,7 @@ class DeliveryController
     public function index(): JsonResponse
     {
         $pages = DocPage::query()
-            ->where('status', 'published')
+            ->visible()
             ->orderBy('order')
             ->get(['id', 'parent_id', 'title', 'slug', 'excerpt', 'updated_at']);
 
@@ -45,7 +45,7 @@ class DeliveryController
     {
         $page = DocPage::query()
             ->where('slug', $slug)
-            ->where('status', 'published')
+            ->visible()
             ->firstOrFail();
 
         return response()->json([
