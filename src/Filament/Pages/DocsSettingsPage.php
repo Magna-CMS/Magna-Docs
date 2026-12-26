@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Magna\Docs\Filament\Pages;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\Action as FormAction;
 use Filament\Forms\Components\FileUpload;
@@ -83,7 +84,13 @@ class DocsSettingsPage extends Page implements HasForms
                         TextInput::make('custom_domain')
                             ->label('Custom domain')
                             ->placeholder('docs.yoursite.com')
-                            ->helperText('Leave empty to serve docs at /docs. Do not include https://')
+                            ->helperText('Leave empty to serve docs at /docs. Host name only: no https://, no port.')
+                            ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                                $problem = DocsDomain::problem((string) $value);
+                                if ($problem !== null) {
+                                    $fail($problem);
+                                }
+                            })
                             ->nullable(),
                     ]),
 
