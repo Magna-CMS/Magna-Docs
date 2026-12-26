@@ -18,7 +18,7 @@ final class DocsUrls
     /** @param  array<string, mixed>|string  $parameters */
     public static function canonical(string $name, array|string $parameters = []): string
     {
-        $variant = DocsDomain::configured() !== null ? 'docs.domain.' : 'docs.web.';
+        $variant = Route::has('docs.domain.index') ? 'docs.domain.' : 'docs.web.';
 
         return self::build($variant, $name, $parameters);
     }

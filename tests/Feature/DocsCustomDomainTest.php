@@ -2,12 +2,18 @@
 
 declare(strict_types=1);
 
+use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Route;
+use Livewire\Livewire;
+use Magna\Auth\Role;
+use Magna\Docs\Filament\Pages\DocsSettingsPage;
 use Magna\Docs\Models\DocPage;
+use Magna\Docs\Seo\DocsSeoSource;
 use Magna\Docs\Settings\DocsSettings;
 use Magna\Docs\Support\DocsDomain;
 use Magna\Docs\Support\DocsUrls;
 use Magna\Testing\PluginTestCase;
+use Magna\Users\User;
 
 uses(PluginTestCase::class);
 
@@ -20,6 +26,9 @@ function bootDocsWithDomain(object $test, string $domain): void
 
     $test->enablePlugin('magna-cms/docs');
     app('router')->getRoutes()->refreshNameLookups();
+
+    // Assert the registration happened before any behaviour is asserted on it.
+    expect(Route::has('docs.domain.index'))->toBe($domain !== '');
 
     DocPage::create(['title' => 'Install', 'slug' => 'install', 'content' => 'Run the installer.', 'status' => 'published', 'order' => 0]);
 }
@@ -70,6 +79,48 @@ it('reduces what an admin typed to a bare host', function (string $typed, ?strin
     ['Docs.Example.com', 'docs.example.com'],
     ['https://docs.example.com/', 'docs.example.com'],
     ['  docs.example.com/path?x=1  ', 'docs.example.com'],
+    ['docs.example.com:8080', null],
+    ['https://docs.example.com:8443/x', null],
     ['not a host', null],
     ['', null],
 ]);
+
+it('uses the custom domain for SEO subjects and the editor preview', function (): void {
+    bootDocsWithDomain($this, 'docs.example.test');
+
+    $page = DocPage::query()->where('slug', 'install')->firstOrFail();
+
+    expect(app(DocsSeoSource::class)->subjectFor($page)->url)->toBe('http://docs.example.test/install')
+        ->and(DocsUrls::canonical('show', $page->slug))->toBe('http://docs.example.test/install');
+});
+
+it('registers no domain routes when the domain is the site address', function (): void {
+    config(['app.url' => 'http://docs.example.test']);
+
+    $settings = DocsSettings::get();
+    $settings->custom_domain = 'docs.example.test';
+    $settings->save();
+
+    $this->enablePlugin('magna-cms/docs');
+    app('router')->getRoutes()->refreshNameLookups();
+
+    expect(Route::has('docs.domain.index'))->toBeFalse()
+        ->and(DocsDomain::problem('docs.example.test'))->not->toBeNull();
+});
+
+it('rejects an invalid domain with a form error instead of saving it', function (string $typed): void {
+    $this->enablePlugin('magna-cms/docs');
+    $user = User::factory()->create();
+    $role = Role::factory()->create();
+    $role->grant('panel.access', 'settings.manage');
+    $user->assignRole($role);
+    $this->actingAs($user);
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+    Livewire::test(DocsSettingsPage::class)
+        ->set('data.custom_domain', $typed)
+        ->call('save')
+        ->assertHasErrors(['data.custom_domain']);
+
+    expect(DocsSettings::get()->custom_domain)->toBe('');
+})->with(['with port' => 'docs.example.com:8080', 'garbage' => 'not a host']);
