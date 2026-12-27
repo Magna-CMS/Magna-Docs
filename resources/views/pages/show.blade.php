@@ -11,11 +11,11 @@
 {{-- Breadcrumb --}}
 @if(!empty($breadcrumb) && count($breadcrumb) > 1)
     <nav class="flex flex-wrap items-center gap-1.5 text-sm text-slate-500 dark:text-zinc-400 mb-5" aria-label="{{ $docsT('breadcrumb') }}">
-        <a href="{{ route('docs.web.index') }}" class="hover:text-brand transition-colors">{{ $docsT('breadcrumb_root') }}</a>
+        <a href="{{ \Magna\Docs\Support\DocsUrls::here('index') }}" class="hover:text-brand transition-colors">{{ $docsT('breadcrumb_root') }}</a>
         @foreach($breadcrumb as $crumb)
             <span class="text-slate-300 dark:text-zinc-600">/</span>
             @if($crumb['slug'] !== $page->slug)
-                <a href="{{ route('docs.web.show', $crumb['slug']) }}" class="hover:text-brand transition-colors">{{ $crumb['title'] }}</a>
+                <a href="{{ \Magna\Docs\Support\DocsUrls::here('show', $crumb['slug']) }}" class="hover:text-brand transition-colors">{{ $crumb['title'] }}</a>
             @else
                 <span class="text-slate-700 dark:text-zinc-300">{{ $crumb['title'] }}</span>
             @endif
@@ -43,7 +43,7 @@
 @if($prev || $next)
     <div class="mt-12 pt-8 border-t border-slate-200 dark:border-zinc-800 flex justify-between gap-4">
         @if($prev)
-            <a href="{{ route('docs.web.show', $prev['slug']) }}" class="flex-1 max-w-[48%] rounded-xl border border-slate-200 dark:border-zinc-800 p-4 hover:border-brand transition-colors">
+            <a href="{{ \Magna\Docs\Support\DocsUrls::here('show', $prev['slug']) }}" class="flex-1 max-w-[48%] rounded-xl border border-slate-200 dark:border-zinc-800 p-4 hover:border-brand transition-colors">
                 <span class="block text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-zinc-500">{{ $docsT('previous') }}</span>
                 <span class="block text-sm font-semibold text-brand mt-1">{{ $prev['title'] }}</span>
             </a>
@@ -51,7 +51,7 @@
             <div></div>
         @endif
         @if($next)
-            <a href="{{ route('docs.web.show', $next['slug']) }}" class="flex-1 max-w-[48%] text-right rounded-xl border border-slate-200 dark:border-zinc-800 p-4 hover:border-brand transition-colors">
+            <a href="{{ \Magna\Docs\Support\DocsUrls::here('show', $next['slug']) }}" class="flex-1 max-w-[48%] text-right rounded-xl border border-slate-200 dark:border-zinc-800 p-4 hover:border-brand transition-colors">
                 <span class="block text-xs font-bold uppercase tracking-wide text-slate-400 dark:text-zinc-500">{{ $docsT('next') }}</span>
                 <span class="block text-sm font-semibold text-brand mt-1">{{ $next['title'] }}</span>
             </a>

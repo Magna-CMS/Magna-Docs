@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Magna\Docs\Filament\Pages;
 
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\Action as FormAction;
 use Filament\Forms\Components\FileUpload;
@@ -21,6 +22,7 @@ use Filament\Schemas\Schema;
 use Livewire\Attributes\On;
 use Magna\Auth\Role;
 use Magna\Docs\Settings\DocsSettings;
+use Magna\Docs\Support\DocsDomain;
 use Magna\Docs\Support\IngestsMedia;
 
 class DocsSettingsPage extends Page implements HasForms
@@ -82,7 +84,13 @@ class DocsSettingsPage extends Page implements HasForms
                         TextInput::make('custom_domain')
                             ->label('Custom domain')
                             ->placeholder('docs.yoursite.com')
-                            ->helperText('Leave empty to serve docs at /docs. Do not include https://')
+                            ->helperText('Leave empty to serve docs at /docs. Host name only: no https://, no port.')
+                            ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                                $problem = DocsDomain::problem((string) $value);
+                                if ($problem !== null) {
+                                    $fail($problem);
+                                }
+                            })
                             ->nullable(),
                     ]),
 
@@ -313,7 +321,8 @@ class DocsSettingsPage extends Page implements HasForms
         }
 
         $settings = DocsSettings::get();
-        $settings->custom_domain = trim($data['custom_domain'] ?? '');
+        $previousDomain = $settings->custom_domain;
+        $settings->custom_domain = (string) DocsDomain::normalise((string) ($data['custom_domain'] ?? ''));
         $settings->site_name = trim($data['site_name'] ?? '');
         $settings->logo_path = $logo;
         $settings->favicon_path = $favicon;
@@ -322,6 +331,10 @@ class DocsSettingsPage extends Page implements HasForms
         $settings->show_credit = (bool) ($data['show_credit'] ?? true);
         $settings->editor_roles = (array) ($data['editor_roles'] ?? []);
         $settings->save();
+
+        if ($settings->custom_domain !== $previousDomain) {
+            DocsDomain::refreshRoutes();
+        }
 
         Notification::make()
             ->title('Docs settings saved.')

@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Magna\Docs\Models\DocPage;
 use Magna\Docs\Models\DocPageTranslation;
+use Magna\Docs\Support\DocsUrls;
 use Magna\Docs\Support\DocTree;
 use Magna\Docs\Support\MarkdownRenderer;
 use Magna\Docs\Support\PublicMedia;
@@ -50,7 +51,7 @@ class DocsPageController
             'preferredLocale' => $locale,
             'title' => __('docs::docs.documentation', [], $locale),
             'description' => __('docs::docs.browse_documentation', [], $locale),
-            'canonical' => route('docs.web.index'),
+            'canonical' => DocsUrls::canonical('index'),
         ]));
     }
 
@@ -115,7 +116,7 @@ class DocsPageController
             : ($displayExcerpt ?? str($displayContent)->stripTags()->limit(160)->toString());
 
         // Home renders at /docs and keeps that as its address.
-        $baseUrl = $isHome ? route('docs.web.index') : route('docs.web.show', $page->slug);
+        $baseUrl = $isHome ? DocsUrls::canonical('index') : DocsUrls::canonical('show', $page->slug);
         $canonical = self::localeUrl($baseUrl, $locale);
 
         // The featured image is the share image — unless the editor hid it from
@@ -259,7 +260,7 @@ class DocsPageController
                 'title' => $title,
                 'slug' => $page->slug,
                 'excerpt' => filled($excerpt) ? Str::limit((string) $excerpt, 100) : null,
-                'url' => route('docs.web.show', $page->slug),
+                'url' => DocsUrls::here('show', $page->slug),
             ];
         }));
     }
@@ -316,7 +317,7 @@ class DocsPageController
         $path = dirname(__DIR__, 3).'/public/'.$file;
         $version = is_file($path) ? (string) filemtime($path) : null;
 
-        return route('docs.web.asset', $file).($version !== null ? '?v='.$version : '');
+        return DocsUrls::here('asset', $file).($version !== null ? '?v='.$version : '');
     }
 
     public function asset(string $file): BinaryFileResponse
@@ -343,7 +344,7 @@ class DocsPageController
 
         $urls = $pages->map(fn (DocPage $page) => sprintf(
             '<url><loc>%s</loc><lastmod>%s</lastmod></url>',
-            e(route('docs.web.show', $page->slug)),
+            e(DocsUrls::canonical('show', $page->slug)),
             $page->updated_at->toAtomString(),
         ))->implode('');
 
