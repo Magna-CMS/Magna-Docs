@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Search ignores letter case and understands questions.** The public search was one case-sensitive
+  phrase match (so `android` missed "Install Lekha on Android" on PostgreSQL). It now matches each
+  word case-insensitively on MySQL, PostgreSQL and SQLite, drops filler words, ranks title matches
+  above excerpt and content matches, and treats `%` and `_` as plain characters.
+
 ## [1.3.5] - 2026-12-26
 
 ### Security

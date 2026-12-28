@@ -7,7 +7,10 @@ The search box is powered by a public JSON endpoint that you can also call from 
 ## What search matches
 
 - Only **published** pages are searched.
-- A page matches when the search text appears anywhere in its title, excerpt or Markdown content. Matching is a plain substring match, not a ranked full-text search.
+- Letter case does not matter: `android` finds "Install Lekha on Android".
+- The search text is split into words and common filler words ("how", "to", "on", "the" and similar) are dropped, so a full question such as `how to install lekha on android` works. A page matches when any of the remaining words appears in its title, excerpt or Markdown content (as part of a word, not only a whole word).
+- `%` and `_` are searched as ordinary characters.
+- Pages are ranked: a title match comes before an excerpt match, which comes before a content match, and a page matching more of the words comes before one matching fewer.
 - When the reader has chosen a language other than English, the page's translation in that language is searched as well (title, excerpt and content).
 - Search needs at least 2 characters. Shorter queries return no results.
 - At most 8 results are returned.
