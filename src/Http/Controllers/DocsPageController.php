@@ -18,6 +18,7 @@ use Magna\Docs\Support\DocTree;
 use Magna\Docs\Support\MarkdownRenderer;
 use Magna\Docs\Support\PublicMedia;
 use Magna\Docs\Support\ReaderLocale;
+use Magna\Docs\Support\SearchTerms;
 use Magna\Docs\Support\TocGenerator;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -210,42 +211,71 @@ class DocsPageController
             return response()->json([]);
         }
 
+        $terms = SearchTerms::from($q);
+
+        if ($terms->isEmpty()) {
+            return response()->json([]);
+        }
+
         // The reader's language: the layout passes it as ?lang and the cookie
         // covers anything else. Search reads it but never sets it.
         $locale = ReaderLocale::preferred($request);
         $translated = $locale !== 'en';
-        $like = "%{$q}%";
+        $grammar = DocPage::query()->getQuery()->getGrammar();
+
+        // Case-insensitive on every driver: lower both sides, escape with `!`.
+        $like = fn (string $column): string => 'LOWER('.$grammar->wrap($column).") LIKE ? ESCAPE '".SearchTerms::ESCAPE."'";
+        $patterns = array_map(SearchTerms::pattern(...), $terms->words());
 
         $query = DocPage::query()
             ->visible()
-            ->where(function (Builder $query) use ($like, $locale, $translated): void {
-                $query->where('title', 'like', $like)
-                    ->orWhere('excerpt', 'like', $like)
-                    ->orWhere('content', 'like', $like);
+            ->where(function (Builder $query) use ($like, $patterns, $locale, $translated): void {
+                // A page matches when it has any of the words; ranking sorts out the rest.
+                foreach ($patterns as $pattern) {
+                    foreach (['title', 'excerpt', 'content'] as $column) {
+                        $query->orWhereRaw($like('docs_pages.'.$column), [$pattern]);
+                    }
 
-                if ($translated) {
-                    $query->orWhereHas('translations', fn (Builder $translation) => $translation
-                        ->where('locale', $locale)
-                        ->where(fn (Builder $match) => $match
-                            ->where('title', 'like', $like)
-                            ->orWhere('excerpt', 'like', $like)
-                            ->orWhere('content', 'like', $like)));
+                    if ($translated) {
+                        $query->orWhereHas('translations', fn (Builder $translation) => $translation
+                            ->where('locale', $locale)
+                            ->where(fn (Builder $match) => $match
+                                ->whereRaw($like('docs_page_translations.title'), [$pattern])
+                                ->orWhereRaw($like('docs_page_translations.excerpt'), [$pattern])
+                                ->orWhereRaw($like('docs_page_translations.content'), [$pattern])));
+                    }
                 }
             });
 
         if ($translated) {
             $query->with(['translations' => fn (Builder $translation) => $translation
                 ->where('locale', $locale)
-                ->select(['id', 'doc_page_id', 'locale', 'title', 'excerpt'])])
-                // A title hit in the reader's language ranks first.
-                ->orderByDesc(DocPageTranslation::query()
-                    ->selectRaw('COUNT(*)')
-                    ->whereColumn('doc_page_id', 'docs_pages.id')
-                    ->where('locale', $locale)
-                    ->where('title', 'like', $like));
+                ->select(['id', 'doc_page_id', 'locale', 'title', 'excerpt'])]);
         }
 
-        $query->orderByRaw('CASE WHEN title LIKE ? THEN 0 ELSE 1 END', [$like]);
+        // Rank per word: a title hit outweighs any number of excerpt and
+        // content hits, an excerpt hit any number of content hits, and for a
+        // reader in another language a hit in the translated title comes first.
+        $score = [];
+        $bindings = [];
+        $translationPage = $grammar->wrap('docs_page_translations.doc_page_id');
+        $translationLocale = $grammar->wrap('docs_page_translations.locale');
+
+        foreach ($patterns as $pattern) {
+            if ($translated) {
+                $score[] = 'CASE WHEN EXISTS (SELECT 1 FROM '.$grammar->wrap('docs_page_translations')
+                    ." WHERE {$translationPage} = ".$grammar->wrap('docs_pages.id')
+                    ." AND {$translationLocale} = ? AND ".$like('docs_page_translations.title').') THEN 10000 ELSE 0 END';
+                array_push($bindings, $locale, $pattern);
+            }
+
+            foreach (['title' => 1000, 'excerpt' => 100, 'content' => 1] as $column => $weight) {
+                $score[] = 'CASE WHEN '.$like('docs_pages.'.$column)." THEN {$weight} ELSE 0 END";
+                $bindings[] = $pattern;
+            }
+        }
+
+        $query->orderByRaw('('.implode(' + ', $score).') DESC', $bindings)->orderBy('title');
 
         $results = $query->limit(8)->get(['id', 'title', 'slug', 'excerpt']);
 
