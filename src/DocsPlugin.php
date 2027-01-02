@@ -46,6 +46,7 @@ class DocsPlugin extends Plugin implements RegistersAdminResources, RegistersCom
     {
         $this->loadViewsFrom('resources/views', 'docs');
         $this->loadRoutesFrom('routes/web.php', 'web');
+        $this->loadRoutesFrom('routes/spaces.php', 'web');
 
         // Public docs strings, as `docs::docs.<key>` — rendered in the reader's
         // docs language, not the app locale. The SDK leaves translation

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Magna\Docs\Support;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -13,6 +14,7 @@ use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Models\DocCollectionTranslation;
 use Magna\Docs\Models\DocPage;
 use Magna\Docs\Models\DocPageTranslation;
+use Magna\Docs\Models\DocSpace;
 
 class DocTree
 {
@@ -43,10 +45,29 @@ class DocTree
         $tree = Cache::remember(
             'docs:tree:'.$locale.':'.self::fingerprint(),
             now()->addHours(self::TTL_HOURS),
-            fn (): array => self::compute($locale),
+            fn (): array => self::compute(
+                $locale,
+                DocPage::query()->visible(),
+                DocCollection::query()->where('is_public', true),
+            ),
         );
 
         return $tree;
+    }
+
+    /**
+     * The sidebar of one space: its published pages only. Not cached, so that
+     * one tenant's titles never sit under a key another request could read.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function forSpace(DocSpace $space, string $locale = 'en'): array
+    {
+        return self::compute(
+            $locale,
+            DocPage::inSpace($space)->where('status', 'published'),
+            DocCollection::inSpace($space),
+        );
     }
 
     /**
@@ -101,16 +122,18 @@ class DocTree
         return self::flatPages(self::build())[0]['slug'] ?? null;
     }
 
-    /** @return list<array<string, mixed>> */
-    private static function compute(string $locale): array
+    /**
+     * @param  Builder<DocPage>  $pageQuery
+     * @param  Builder<DocCollection>  $collectionQuery
+     * @return list<array<string, mixed>>
+     */
+    private static function compute(string $locale, Builder $pageQuery, Builder $collectionQuery): array
     {
-        $pages = DocPage::query()
-            ->visible()
+        $pages = $pageQuery
             ->orderBy('order')
             ->get(['id', 'parent_id', 'collection_id', 'title', 'slug', 'order']);
 
-        $collections = DocCollection::query()
-            ->where('is_public', true)
+        $collections = $collectionQuery
             ->orderBy('order')
             ->get(['id', 'title', 'icon', 'color']);
 

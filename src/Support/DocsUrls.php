@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Route;
  */
 final class DocsUrls
 {
+    private const SPACE_ROUTES = ['index', 'show', 'search'];
+
     /** @param  array<string, mixed>|string  $parameters */
     public static function canonical(string $name, array|string $parameters = []): string
     {
@@ -26,6 +28,17 @@ final class DocsUrls
     /** @param  array<string, mixed>|string  $parameters */
     public static function here(string $name, array|string $parameters = []): string
     {
+        // Inside a space, reading and searching stay inside it. Assets are shared.
+        $space = in_array($name, self::SPACE_ROUTES, true) && Route::is('docs.space.*')
+            ? request()->route('space')
+            : null;
+
+        if (is_string($space)) {
+            $extra = is_array($parameters) ? $parameters : ($name === 'show' ? ['slug' => $parameters] : []);
+
+            return self::build('docs.space.', $name, ['space' => $space, ...$extra]);
+        }
+
         $onDomain = Route::currentRouteName() !== null && str_starts_with((string) Route::currentRouteName(), 'docs.domain.');
 
         return self::build($onDomain ? 'docs.domain.' : 'docs.web.', $name, $parameters);

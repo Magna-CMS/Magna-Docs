@@ -52,7 +52,7 @@
     {{-- ── SEO ────────────────────────────────────────────────────────────── --}}
     <title>{{ $title ?? $docsSiteName }}</title>
     <meta name="description" content="{{ $description ?? '' }}">
-    <meta name="robots" content="index, follow">
+    <meta name="robots" content="{{ ($isSpace ?? false) ? 'noindex, nofollow' : 'index, follow' }}">
     <link rel="canonical" href="{{ $canonical ?? url()->current() }}">
     @foreach($alternates ?? [] as $alternate)
         <link rel="alternate" hreflang="{{ $alternate['hreflang'] }}" href="{{ $alternate['href'] }}">
@@ -75,7 +75,9 @@
     @else
         <meta name="twitter:card" content="summary">
     @endif
+    @unless($isSpace ?? false)
     <link rel="alternate" type="application/xml" title="{{ $docsT('sitemap') }}" href="{{ \Magna\Docs\Support\DocsUrls::canonical('sitemap') }}">
+    @endunless
 
     @isset($jsonLd)
         @foreach((array) $jsonLd as $ld)

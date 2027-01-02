@@ -59,6 +59,7 @@
     </div>
 @endif
 
+@unless($isSpace ?? false)
 {{-- Was this helpful? --}}
 <div class="mt-10 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-darkCard p-6 text-center" id="docsFeedback" data-slug="{{ $page->slug }}">
     <p class="text-sm text-slate-600 dark:text-zinc-400 mb-4">{{ $docsT('helpful_question') }}</p>
@@ -69,6 +70,7 @@
     <p class="hidden text-sm text-slate-500 dark:text-zinc-400 italic mt-3" id="feedbackThanks">{{ $docsT('helpful_thanks') }}</p>
     <p class="{{ ($helpfulCount ?? 0) > 0 ? '' : 'hidden' }} text-sm text-slate-500 dark:text-zinc-400 mt-3" id="feedbackCount">{{ $docsT(($helpfulCount ?? 0) === 1 ? 'helpful_count_one' : 'helpful_count_other', ['count' => $helpfulCount ?? 0]) }}</p>
 </div>
+@endunless
 
 {{-- Footer meta --}}
 <div class="mt-8 pt-6 border-t border-slate-200 dark:border-zinc-800 flex justify-between flex-wrap gap-2 text-xs text-slate-400 dark:text-zinc-500">
