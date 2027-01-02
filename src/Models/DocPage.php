@@ -8,10 +8,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
+use Magna\Docs\Spaces\CrossSpaceException;
 use Magna\Docs\Support\DocTree;
 
 class DocPage extends Model
 {
+    use BelongsToSpace;
+
     protected $table = 'docs_pages';
 
     protected $fillable = [
@@ -39,6 +43,9 @@ class DocPage extends Model
 
     protected static function booted(): void
     {
+        static::saving(function (DocPage $page): void {
+            $page->assertSameSpace();
+        });
         static::saved(fn () => DocTree::flush());
         static::deleted(fn () => DocTree::flush());
     }
@@ -58,6 +65,37 @@ class DocPage extends Model
                 $inner->whereNull('collection_id')
                     ->orWhereHas('collection', fn (Builder $collection) => $collection->where('is_public', true));
             });
+    }
+
+    /** @return BelongsTo<DocSpace, $this> */
+    public function space(): BelongsTo
+    {
+        return $this->belongsTo(DocSpace::class, 'space_id');
+    }
+
+    private function ancestorOf(DocPage $node): ?DocPage
+    {
+        return $this->space === null || $node->parent_id === null
+            ? null
+            : self::inSpace($this->space)->whereKey($node->parent_id)->first();
+    }
+
+    /** A page, its collection and its parent always share one space (or none). */
+    private function assertSameSpace(): void
+    {
+        foreach (['collection_id' => 'doc_collections', 'parent_id' => 'docs_pages'] as $column => $table) {
+            $id = $this->getAttribute($column);
+
+            if ($id === null || ($this->exists && ! $this->isDirty($column))) {
+                continue;
+            }
+
+            $other = DB::table($table)->where('id', $id)->first(['space_id']);
+
+            if ($other !== null && (int) $other->space_id !== (int) $this->space_id) {
+                throw CrossSpaceException::foreign($column === 'parent_id' ? 'parent' : 'collection');
+            }
+        }
     }
 
     /** @return BelongsTo<DocCollection, $this> */
@@ -102,7 +140,8 @@ class DocPage extends Model
         while ($node && ! isset($seen[$node->id])) {
             $seen[$node->id] = true;
             array_unshift($nodes, $node);
-            $node = $node->parent;
+            // The relation sees the public site only; a space page walks its own space.
+            $node = $this->space === null ? $node->parent : $this->ancestorOf($node);
         }
 
         /** @var array<int, string> $titles */

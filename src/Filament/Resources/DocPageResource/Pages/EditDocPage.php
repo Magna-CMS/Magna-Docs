@@ -21,11 +21,12 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Livewire\Attributes\On;
+use Magna\Docs\Filament\Components\CollectionSelect;
 use Magna\Docs\Filament\Resources\DocPageResource;
-use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Models\DocPage;
 use Magna\Docs\Support\DocLocales;
 use Magna\Docs\Support\IngestsMedia;
+use Magna\Docs\Support\PublicSlugRule;
 use Magna\Docs\Support\ResolvesFeaturedImage;
 
 class EditDocPage extends EditRecord
@@ -174,6 +175,7 @@ class EditDocPage extends EditRecord
                                 table: 'docs_pages',
                                 column: 'slug',
                                 ignorable: fn (): ?DocPage => $this->record,
+                                modifyRuleUsing: PublicSlugRule::scope(),
                             )
                             ->placeholder('page-slug')
                             ->prefix('/docs/')
@@ -229,23 +231,7 @@ class EditDocPage extends EditRecord
                     ->collapsible()
                     ->visible(fn (): bool => $this->editingLocale === 'en')
                     ->schema([
-                        Select::make('collection_id')
-                            ->label('Collection')
-                            ->options(fn (): array => DocCollection::query()->orderBy('title')->pluck('title', 'id')->all())
-                            ->searchable()
-                            ->createOptionForm([
-                                TextInput::make('title')
-                                    ->required()
-                                    ->live(onBlur: true)
-                                    ->afterStateUpdated(fn (?string $state, callable $set) => $set('slug', Str::slug($state ?? ''))),
-                                TextInput::make('slug')
-                                    ->required()
-                                    ->unique('doc_collections', 'slug'),
-                                Textarea::make('description')->rows(2),
-                                Toggle::make('is_public')->default(true)->label('Publicly visible'),
-                            ])
-                            ->createOptionUsing(fn (array $data): int => DocCollection::create($data)->id)
-                            ->placeholder('— uncategorised —'),
+                        CollectionSelect::make(),
 
                         Select::make('parent_id')
                             ->label('Parent page')

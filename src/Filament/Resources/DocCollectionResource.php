@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
 use Magna\Docs\Filament\Resources\DocCollectionResource\Pages;
 use Magna\Docs\Models\DocCollection;
 use Magna\Docs\Support\DocLocales;
+use Magna\Docs\Support\PublicSlugRule;
 
 class DocCollectionResource extends Resource
 {
@@ -86,7 +87,7 @@ class DocCollectionResource extends Resource
 
                     Forms\Components\TextInput::make('slug')
                         ->required()
-                        ->unique(ignoreRecord: true)
+                        ->unique(ignoreRecord: true, modifyRuleUsing: PublicSlugRule::scope())
                         ->helperText('Used in the URL and API.')
                         ->columnSpan(1),
 

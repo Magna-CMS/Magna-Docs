@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Magna\Docs\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
+use Magna\Docs\Models\Scopes\PublicSiteScope;
 use Magna\Docs\Support\DocTree;
 
 class DocCollection extends Model
 {
+    use BelongsToSpace;
+
     protected $table = 'doc_collections';
 
     protected $fillable = [
@@ -40,7 +44,7 @@ class DocCollection extends Model
         // New record: treat it as inserting at the end, so if its typed
         // `order` is actually earlier than that, saved() shifts siblings down.
         static::creating(function (DocCollection $collection): void {
-            $collection->orderBeforeSave = static::query()->count();
+            $collection->orderBeforeSave = static::siblings($collection->space_id)->count();
         });
 
         // Existing record: only track a move when `order` itself changed.
@@ -82,7 +86,9 @@ class DocCollection extends Model
         $new = (int) $collection->order;
 
         if ($old !== null && $old !== $new) {
-            $shift = DB::table('doc_collections')->where('id', '!=', $collection->id);
+            $shift = DB::table('doc_collections')
+                ->where('space_scope', (int) ($collection->space_id ?? 0))
+                ->where('id', '!=', $collection->id);
 
             if ($new > $old) {
                 $shift->whereBetween('order', [$old, $new])->decrement('order');
@@ -91,7 +97,19 @@ class DocCollection extends Model
             }
         }
 
-        static::resequence();
+        static::resequence($collection->space_id);
+    }
+
+    /**
+     * The collections ordered against each other: one space's, or the public site's.
+     *
+     * @return Builder<DocCollection>
+     */
+    private static function siblings(?int $spaceId): Builder
+    {
+        return static::query()
+            ->withoutGlobalScope(PublicSiteScope::class)
+            ->where('space_scope', (int) ($spaceId ?? 0));
     }
 
     /**
@@ -99,9 +117,9 @@ class DocCollection extends Model
      * ordered by (order, id), so two collections can never tie on the same value
      * and produce a non-deterministic frontend sort.
      */
-    public static function resequence(): void
+    public static function resequence(?int $spaceId = null): void
     {
-        static::query()
+        static::siblings($spaceId)
             ->orderBy('order')
             ->orderBy('id')
             ->pluck('id')
