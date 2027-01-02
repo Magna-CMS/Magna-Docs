@@ -509,6 +509,8 @@ The same import/export is available in the admin under **Magna Docs → Import /
 | `GET /api/v1/docs/pages` | JSON — flat list of published pages (API key required) |
 | `GET /api/v1/docs/pages/{slug}` | JSON — single page content + breadcrumb (API key required) |
 
+Private, per-tenant knowledge bases are served under `/docs/s/{space}` for host applications that register an access policy. See [Private spaces](docs/12-docs-spaces.md).
+
 Append `?lang={locale}` to a page URL to render one of its translations. The choice is remembered in a `docs_lang` cookie for a year, so plain links keep the reader's language; `?lang=en` switches back. The sidebar, breadcrumb, Previous/Next, meta tags, search results (`/docs/search?q=…&lang=…`) and the site's own labels follow the same language, falling back to English wherever a translation is missing.
 
 The labels live in `resources/lang/<locale>/docs.php` under the `docs::` translation namespace; English is complete and `hi`, `bn`, `gu`, `kn`, `ml`, `mr`, `ta`, `te` ship ready to translate.

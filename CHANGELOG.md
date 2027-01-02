@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2027-01-02
+
+### Added
+
+- **Private spaces.** A host application can give each of its tenants a private knowledge
+  base at `/docs/s/{space}`, with JSON endpoints to manage it. Access is decided entirely by a
+  `Magna\Docs\Contracts\SpaceAccessPolicy` the host registers; with none, spaces are closed.
+  See [Private spaces](docs/12-docs-spaces.md).
+
+### Changed
+
+- The migration adds `space_id` to collections and pages (NULL means public docs, so nothing
+  existing changes) and makes slugs unique per space instead of per install. Run migrations
+  with this update.
+
 ## [1.3.5] - 2026-12-26
 
 ### Security
